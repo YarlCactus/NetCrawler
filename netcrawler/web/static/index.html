@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetCrawler</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='5' r='2'/%3E%3Ccircle cx='5' cy='19' r='2'/%3E%3Ccircle cx='19' cy='19' r='2'/%3E%3Cpath d='M11 7l-5 10M13 7l5 10M7 19h10'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+</head><body>
+<header>
+  <button id="bside" title="Panneau latéral">☰</button>
+  <div class="logo">Net<b>Crawler</b> <sup>3</sup></div>
+  <span id="priv" class="badge">…</span><span id="plat" class="badge">…</span>
+  <span class="grow"></span>
+  <span class="mut"><span id="live" class="live"></span><span id="phase">En attente</span></span>
+  <input id="cidr" placeholder="CIDR (auto : toutes interfaces)" size="22">
+  <button class="pri" id="bscan">Scanner</button><button id="bcancel">Annuler</button>
+  <button class="ai" id="bai" title="Affiner la déduction avec un modèle d'IA">✦ Analyse IA</button>
+  <button id="baiset" title="Réglages de l'analyse IA">⚙</button>
+  <input id="q" placeholder="Rechercher IP / MAC / nom / modèle  ( / )" size="26">
+  <button id="bfit" title="Ajuster (F)">Ajuster</button><button id="bexp" title="Exporter l'état en JSON">Export</button>
+</header>
+<div class="prog"><i id="pbar"></i></div>
+<aside>
+  <div class="stats"><div class="stat"><b id="sN">0</b><span>nœuds</span></div><div class="stat"><b id="sI">0</b><span>infra</span></div><div class="stat"><b id="sL">0</b><span>liaisons</span></div></div>
+  <h4>Analyse IA</h4><div id="aiBox" class="aibox">—</div>
+  <h4>Rattachement de cette machine</h4><div id="attach" class="mut" style="font-size:12px">—</div>
+  <h4>Autres réseaux privés</h4><div id="rnets" class="mut" style="font-size:12px">—</div>
+  <h4>Types d'appareils</h4><div class="chips" id="fRoles"></div>
+  <h4>Types de liaisons</h4><div class="chips" id="fKinds"></div>
+  <h4>Statut des liaisons</h4><div class="chips" id="fStatus"></div>
+  <h4>Contexte</h4><div id="ctx" class="mut" style="font-size:12px"></div>
+  <h4>Journal</h4><div class="log" id="log"></div>
+</aside>
+<canvas id="cv"></canvas>
+<div id="drawer"><button class="x" onclick="closeDrawer()">✕</button><div id="dc"></div></div>
+<div id="tip"></div>
+<div class="hint">Glisser : déplacer · Molette : zoom · Double-clic : libérer un nœud · Échap : fermer · Pointillés : déduit · ✦ : qualifié par l'IA</div>
+<div class="hint touch">Glisser : déplacer · Pincer : zoom · Toucher : détails · Double toucher : libérer · ✦ : IA</div>
+
+<div id="aimodal" class="modal" hidden>
+  <div class="mbox">
+    <button class="x" id="aiclose">✕</button>
+    <h2>✦ Analyse IA</h2>
+    <p class="mut">Un modèle de langage relit les indices collectés (constructeur, noms, ports, services, bannières…) pour
+      préciser le type de chaque appareil. Son avis s'ajoute aux preuves du moteur de règles, pondéré par sa confiance.</p>
+    <label>Fournisseur
+      <select id="aiprov"></select></label>
+    <div id="aiprovhint" class="mut small"></div>
+    <label id="aikeyrow">Clé API
+      <input id="aikey" type="password" autocomplete="off" placeholder="Collez votre clé gratuite"></label>
+    <label>Modèle <span class="mut small">(vide = recommandé)</span>
+      <input id="aimodel" placeholder=""></label>
+    <label id="aiurlrow">URL de base (compatible OpenAI)
+      <input id="aiurl" placeholder="http://localhost:11434/v1"></label>
+    <label class="chk"><input type="checkbox" id="aiauto"> Lancer automatiquement à la fin de chaque scan</label>
+    <div class="note">Données envoyées au fournisseur : noms d'hôte, constructeurs, préfixe MAC (OUI uniquement), ports et
+      services détectés. Choisissez <b>Ollama</b> pour une analyse 100 % locale. La clé est enregistrée dans
+      <code>~/.netcrawler/ai.json</code> sur cette machine.</div>
+    <div class="row"><span id="aimsg" class="mut small"></span><span class="grow"></span>
+      <button id="aisave" class="pri">Enregistrer</button></div>
+  </div>
+</div>
+<script src="/static/icons.js"></script>
+<script src="/static/app.js"></script>
+</body></html>

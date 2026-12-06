@@ -1,0 +1,29 @@
+# Environnements virtuels et outils de build
+.venv*/
+.briefcase/
+build/
+dist/
+__pycache__/
+*.pyc
+
+# Builds Android et binaires (publiés dans les Releases)
+*.apk
+*.aab
+*.exe
+*.pyz
+android/**/build/
+android/.gradle/
+android/.idea/
+android/.kotlin/
+android/local.properties
+
+# Journaux locaux (peuvent contenir des infos sur le réseau scanné)
+logs/
+*.log
+
+# Configuration locale
+.claude/
+
+# Clés de signature
+*.jks
+*.keystore

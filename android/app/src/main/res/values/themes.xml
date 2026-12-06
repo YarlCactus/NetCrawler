@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Thème de démarrage sans barre d'action : Compose dessine tout le reste -->
+    <style name="Theme.NetCrawler" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/nc_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="nc_bg">#FF0A0F1C</color>
+    <color name="nc_icon_bg">#FF0E1626</color>
+</resources>

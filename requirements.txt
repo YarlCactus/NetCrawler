@@ -1,0 +1,6 @@
+# Toutes optionnelles : NetCrawler fonctionne avec la seule bibliothèque standard (Python 3.9+).
+fastapi
+uvicorn
+psutil
+scapy
+bleak
