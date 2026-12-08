@@ -1,10 +1,100 @@
+<div align="center">
+
 # NetCrawler
 
-Cartographie de sous-réseaux, déduction de topologie explicable **assistée par IA**, et carte interactive dans le navigateur.
+**Cartographie réseau explicable, assistée par IA, avec carte interactive dans le navigateur.**
 
-> Ne scannez que des réseaux qui vous appartiennent ou pour lesquels vous avez une autorisation explicite.
+Un scan suffit pour voir quels appareils se trouvent sur le réseau, comment ils sont reliés,
+et *pourquoi* l'outil en est arrivé à cette conclusion.
 
-## Lancement
+![Version](https://img.shields.io/badge/version-3.1.0-22d3ee)
+![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Android-Kotlin%20%2B%20Compose-7F52FF?logo=kotlin&logoColor=white)
+![Plateformes](https://img.shields.io/badge/plateformes-Windows%20%7C%20Linux%20%7C%20Android-555)
+![Dépendances](https://img.shields.io/badge/dépendances-0%20obligatoire-2ea44f)
+
+![Carte interactive de NetCrawler (mode démo)](docs/img/carte.png)
+
+</div>
+
+> ⚠️ Ne scannez que des réseaux qui vous appartiennent ou pour lesquels vous avez une autorisation explicite.
+
+## En bref
+
+NetCrawler découvre les appareils d'un ou plusieurs sous-réseaux, en déduit la topologie (passerelles, routeurs,
+switchs, points d'accès, liaisons Wi-Fi / Ethernet / Bluetooth / tunnels) et l'affiche sous forme de carte interactive.
+Chaque rôle et chaque liaison est accompagné d'un **score de confiance** et des **preuves** qui l'expliquent.
+
+| | |
+|---|---|
+| 🔍 **Découverte multi-sources** | ARP, ping, ports TCP, bannières HTTP/TLS, mDNS, SSDP, WS-Discovery, NetBIOS, LLDP/CDP, SNMP, DHCP, Bluetooth |
+| 🧠 **Inférence explicable** | moteur de règles qui combine les indices et justifie chaque déduction (« pourquoi ce rôle ? ») |
+| ✦ **Analyse IA** | un LLM affine le type d'appareil ; son avis est une preuve pondérée, jamais un verdict qui écrase les règles |
+| 🗺️ **Au-delà du LAN** | réseaux privés distants via tables de routage (locale, DHCP, SNMP) et traceroute limité à la RFC 1918 |
+| 🖥️ **Multi-plateforme** | Windows, Linux (exécutables autonomes via CI), Android natif (Kotlin + Compose + Python embarqué) |
+| 🛡️ **Garde-fous** | mode discret `--safe-mode`, cibles privées uniquement, IA 100 % locale possible avec Ollama |
+
+## Aperçu
+
+Cliquer sur un appareil ou une liaison ouvre sa fiche : identité, latence, ports et services, puis les critères
+qui justifient la déduction, chacun avec sa source et son poids.
+
+![Fiche d'une liaison : type, confiance et critères retenus](docs/img/fiche-liaison.png)
+
+*Captures réalisées en mode démonstration (`--demo`), sur un réseau simulé.*
+
+## Démarrage rapide
+
+```bash
+git clone https://github.com/YarlCactus/netcrawler.git
+cd netcrawler
+python run.py --demo     # réseau simulé, aucun scan réel : idéal pour découvrir l'interface
+python run.py            # scan réel des sous-réseaux locaux
+```
+
+L'interface s'ouvre sur `http://127.0.0.1:8765/`. Aucune dépendance n'est obligatoire : `fastapi`, `psutil`, `scapy`
+et `bleak` ajoutent des capacités si elles sont installées (`pip install -r requirements.txt`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Collecte
+        S[system<br/>interfaces, ARP, DHCP, Wi-Fi]
+        P[probes<br/>ping, ports, HTTP/TLS]
+        D[discovery<br/>mDNS, SSDP, LLDP…]
+        N[snmp + networks<br/>routes, traceroute privé]
+        B[bluetooth]
+    end
+    Collecte --> SC[scanner<br/>orchestrateur asyncio]
+    SC --> I[inference<br/>moteur explicable]
+    AI[ai<br/>LLM compatible OpenAI] -->|preuve pondérée| I
+    I --> T[(Topology)]
+    T --> W[web/server<br/>API HTTP]
+    W --> UI[Carte canvas<br/>HTML/CSS/JS]
+    T --> M[mobile.py<br/>Bridge JSON] --> A[App Android<br/>Kotlin + Compose]
+```
+
+## Points techniques notables
+
+- **Déduction probabiliste** : chaque indice est une preuve avec un poids ; les preuves sont combinées (OU bruité) en
+  un score de confiance, affiché avec la liste des critères retenus.
+- **Fonctionne sans droits admin** : replis automatiques (cache ARP, ping, baux DHCP système) quand l'ARP actif,
+  le DHCPDISCOVER ou l'écoute L2 ne sont pas disponibles.
+- **Android sans accès ARP** : les appareils muets sont détectés en déduisant la résolution ARP du comportement du ping
+  (« Destination Host Unreachable » = adresse libre, silence confirmé = hôte derrière un pare-feu).
+- **IA sans dépendance** : appels HTTP en bibliothèque standard vers Groq, Gemini, OpenRouter, Cerebras ou Ollama,
+  avec bascule automatique si le modèle par défaut est retiré.
+- **CI/CD** : GitHub Actions construit les exécutables Windows et Linux à chaque tag `v*`.
+
+## Stack
+
+`Python 3.9+` · `asyncio` · `FastAPI / http.server` · `scapy` · `psutil` · `bleak` · `SNMP` ·
+`HTML/CSS/JS (canvas)` · `Kotlin` · `Jetpack Compose` · `Chaquopy` · `PyInstaller` · `GitHub Actions`
+
+---
+
+## Lancement en détail
 
 ```powershell
 python run.py              # ou : python -m netcrawler
@@ -126,3 +216,12 @@ netcrawler_app/            ancienne application Android (Toga + WebView)
 pyproject.toml             configuration Briefcase (Android)
 archive/                   ancienne version mono-fichier
 ```
+
+---
+
+## Auteur
+
+**Lucas Gagosz** : étudiant en BUT Réseaux et Télécommunications (parcours Cybersécurité) à l'IUT de La Roche-sur-Yon,
+en alternance.
+
+[LinkedIn](https://www.linkedin.com/in/lucas-gagosz-a58440357) · [Portfolio](https://lucas-gagosz-webfolio.netlify.app) · [GitHub](https://github.com/YarlCactus)
